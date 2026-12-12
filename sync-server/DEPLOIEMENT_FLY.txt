@@ -1,0 +1,36 @@
+DÉPLOIEMENT FLY.IO — RÉSUMÉ EXÉCUTABLE
+MÉLAMINE & MÉTALLIQUE by Lemur Tsena
+=====================================
+
+Copier-coller dans l'ordre, depuis le dossier sync-server/ :
+
+    curl -L https://fly.io/install.sh | sh
+    export PATH="$HOME/.fly/bin:$PATH"
+
+    flyctl auth login
+
+    flyctl launch --no-deploy --copy-config --name lemur-tsena
+    flyctl volumes create lemur_data --region cdg --size 1
+    flyctl secrets set JWT_SECRET="$(openssl rand -hex 32)"
+    flyctl deploy
+
+VÉRIFIER :
+
+    curl https://lemur-tsena.fly.dev/api/health
+    flyctl logs
+
+OUVRIR :
+
+    https://lemur-tsena.fly.dev/        → l'ERP
+    https://lemur-tsena.fly.dev/pair     → appairage téléphone
+
+Si le nom lemur-tsena est déjà pris, en choisir un autre
+(ex. lemur-tsena-mg) et l'indiquer aux DEUX endroits :
+  - dans fly.toml :  app = "lemur-tsena-mg"
+  - dans la commande : --name lemur-tsena-mg
+
+Sauvegarde mensuelle :
+
+    flyctl ssh console -C "cat /data/db.json" > backup_lemur.json
+
+Guide complet : GUIDE_DEPLOIEMENT_FLY.md
