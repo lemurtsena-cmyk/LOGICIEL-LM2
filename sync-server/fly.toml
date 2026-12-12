@@ -1,59 +1,47 @@
-# ============================================================================
-# MÉLAMINE & MÉTALLIQUE by Lemur Tsena — configuration Fly.io
-# ----------------------------------------------------------------------------
-# Déploiement :
-#   cd sync-server
-#   fly launch --no-deploy --copy-config --name lemur-tsena
-#   fly volumes create lemur_data --region cdg --size 1
-#   fly secrets set JWT_SECRET="$(openssl rand -hex 32)"
-#   fly deploy
+# fly.toml app configuration file generated for logiciel-lm2 on 2026-12-12T06:09:44Z
 #
-# Détail complet : ../GUIDE_DEPLOIEMENT_FLY.md
-# ============================================================================
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
 
-app = "lemur-tsena"
-primary_region = "cdg"          # Paris — la région la plus proche de Madagascar
-kill_signal = "SIGTERM"
-kill_timeout = "10s"            # laisse le temps d'écrire db.json avant l'arrêt
+app = 'logiciel-lm2'
+primary_region = 'iad'
+kill_signal = 'SIGTERM'
+kill_timeout = '10s'
 
 [build]
-  dockerfile = "Dockerfile"
+  dockerfile = 'Dockerfile'
 
 [env]
-  NODE_ENV = "production"
-  PORT = "8080"
-  DATA_DIR = "/data"            # doit correspondre au point de montage du volume
-  # L'APK Android charge son contenu en file:// : l'origine envoyée est « null ».
-  CORS_ALLOW_ANY = "true"
+  CORS_ALLOW_ANY = 'true'
+  DATA_DIR = '/data'
+  NODE_ENV = 'production'
+  PORT = '8080'
+
+[[mounts]]
+  source = 'lemur_data'
+  destination = '/data'
 
 [http_service]
   internal_port = 8080
-  force_https = true            # redirige HTTP → HTTPS automatiquement
-  auto_stop_machines = "stop"   # machine mise en veille quand personne n'utilise l'app
-  auto_start_machines = true    # réveil automatique à la première requête
-  min_machines_running = 0      # aucune machine facturée pendant l'inactivité
+  force_https = true
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+  min_machines_running = 0
 
   [http_service.concurrency]
-    type = "requests"
-    soft_limit = 200
+    type = 'requests'
     hard_limit = 250
+    soft_limit = 200
 
-# Contrôle de santé : Fly ne bascule le trafic que si /api/health répond.
-[[http_service.checks]]
-  interval = "30s"
-  timeout = "5s"
-  grace_period = "10s"
-  method = "GET"
-  path = "/api/health"
+  [[http_service.checks]]
+    interval = '30s'
+    timeout = '5s'
+    grace_period = '10s'
+    method = 'GET'
+    path = '/api/health'
 
-# Volume persistant : sans lui, db.json est perdu à chaque déploiement.
-[[mounts]]
-  source = "lemur_data"
-  destination = "/data"
-
-# 512 Mo : confortable pour ce serveur (Node + Express + fichier JSON).
 [[vm]]
-  size = "shared-cpu-1x"
-  memory = "512mb"
-  cpu_kind = "shared"
+  size = 'shared-cpu-1x'
+  memory = '256mb'
+  cpu_kind = 'shared'
   cpus = 1
